@@ -7,6 +7,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { MarkdownComponent } from 'ngx-markdown';
+import { Account } from '../../../model/account.model';
 
 interface Message {
   role: 'user' | 'bot';
@@ -22,7 +23,7 @@ interface Message {
 export class Bot {
   private http = inject(HttpClient);
   private botUrl = 'http://localhost:9999/EBANK-BOT';
-
+  private accountsUrl = 'http://localhost:9999/EBANK-SERVICE/accounts';
   chatBox = viewChild<ElementRef<HTMLDivElement>>('chatBox');
 
   query = '';
@@ -53,6 +54,11 @@ export class Bot {
     this.sending.set(true);
     this.scrollDown();
 
+    if (this.isAccountListRequest(q)) {
+      this.loadAccountList();
+      return;
+    }
+
     this.http
       .get(this.botUrl + '/chatStream?query=' + encodeURIComponent(q), {
         responseType: 'text',
@@ -73,6 +79,58 @@ export class Bot {
         },
         complete: () => this.sending.set(false),
       });
+  }
+
+  private isAccountListRequest(query: string): boolean {
+    const normalizedQuery = query
+      .toLocaleLowerCase('fr-FR')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    return (
+      normalizedQuery.includes('liste des comptes') ||
+      normalizedQuery.includes('listes des comptes') ||
+      normalizedQuery.includes('afficher les comptes')
+    );
+  }
+
+  private loadAccountList() {
+    this.http.get<Account[]>(this.accountsUrl).subscribe({
+      next: (accounts) => {
+        this.setLastBot(this.formatAccountList(accounts));
+        this.sending.set(false);
+      },
+      error: () => {
+        this.setLastBot('Erreur : impossible de récupérer la liste des comptes.');
+        this.sending.set(false);
+      },
+    });
+  }
+
+  private formatAccountList(accounts: Account[]): string {
+    if (accounts.length === 0) {
+      return 'Aucun compte bancaire n’est disponible.';
+    }
+
+    const rows = accounts.map((account) => {
+      const id = account.id ?? '—';
+      const type = account.type === 'SAVING_ACCOUNT' ? 'Épargne' : 'Courant';
+      const balance = `${new Intl.NumberFormat('fr-MA', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(account.balance ?? 0)} MAD`;
+      const customer = account.customerId !== undefined ? `#${account.customerId}` : '—';
+
+      return `| ${id} | ${type} | ${balance} | ${customer} |`;
+    });
+
+    return [
+      `Voici la liste des comptes bancaires (${accounts.length}) :`,
+      '',
+      '| Identifiant | Type | Solde | Client |',
+      '|---|---|---:|---:|',
+      ...rows,
+    ].join('\n');
   }
 
   private setLastBot(raw: string) {

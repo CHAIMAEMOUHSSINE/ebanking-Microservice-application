@@ -1,6 +1,10 @@
-<div class="container py-4">
+<div class="container accounts-page py-4 py-lg-5">
   <div class="d-flex align-items-center justify-content-between mb-4">
-    <h4 class="mb-0"><i class="bi bi-bank2 text-primary me-2"></i>Bank accounts</h4>
+    <div>
+      <div class="text-uppercase small fw-semibold text-primary mb-1">Espace client</div>
+      <h2 class="page-title mb-1">Mes comptes</h2>
+      <p class="text-muted mb-0">Retrouvez vos comptes bancaires et leurs soldes.</p>
+    </div>
     @if (loadingService.isLoading()) {
       <div class="spinner-border text-primary" role="status"></div>
     }
@@ -15,17 +19,22 @@
       <!-- Summary cards -->
       <div class="row g-3 mb-4">
         <div class="col-md-4">
-          <div class="card shadow-sm border-0 h-100">
+          <div class="card summary-card shadow-sm h-100">
             <div class="card-body">
-              <div class="text-muted small">Total accounts</div>
-              <div class="fs-3 fw-bold">{{ state.accounts?.length }}</div>
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-muted small">Total des comptes</div>
+                  <div class="fs-3 fw-bold">{{ state.accounts?.length ?? 0 }}</div>
+                </div>
+                <span class="summary-icon"><i class="bi bi-wallet2"></i></span>
+              </div>
             </div>
           </div>
         </div>
         <div class="col-md-4">
-          <div class="card shadow-sm border-0 h-100">
+          <div class="card summary-card shadow-sm h-100">
             <div class="card-body">
-              <div class="text-muted small">Total balance</div>
+              <div class="text-muted small">Solde total</div>
               <div class="fs-3 fw-bold text-success">
                 {{ totalBalance(state.accounts) | number: '1.2-2' }} MAD
               </div>
@@ -33,9 +42,9 @@
           </div>
         </div>
         <div class="col-md-4">
-          <div class="card shadow-sm border-0 h-100">
+          <div class="card summary-card shadow-sm h-100">
             <div class="card-body">
-              <div class="text-muted small">Current / Savings</div>
+              <div class="text-muted small">Courants / Épargne</div>
               <div class="fs-3 fw-bold">
                 {{ countType(state.accounts, 'CURRENT_ACCOUNT') }}
                 <span class="text-muted">/</span>
@@ -47,7 +56,10 @@
       </div>
 
       <!-- Table -->
-      <div class="card shadow-sm border-0">
+      <div class="card accounts-table-card shadow-sm">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+          <h5 class="mb-0">Liste des comptes</h5>
+        </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -62,7 +74,7 @@
             <tbody>
               @for (account of state.accounts; track account.id) {
                 <tr>
-                  <td><code title="{{ account.id }}">{{ account.id?.slice(0, 8) }}…</code></td>
+                  <td><code class="account-id" title="{{ account.id }}">{{ account.id?.slice(0, 8) }}…</code></td>
                   <td>
                     <span class="badge rounded-pill" [class]="typeClass(account.type)">
                       {{ typeLabel(account.type) }}
@@ -74,6 +86,16 @@
                   <td class="text-muted">{{ account.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
                   <td class="text-center">
                     <span class="badge text-bg-light border">#{{ account.customerId }}</span>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-5">
+                    <div class="empty-state">
+                      <i class="bi bi-wallet2 fs-1 d-block mb-2"></i>
+                      Aucun compte disponible pour le moment.
+                    </div>
                   </td>
                 </tr>
               }

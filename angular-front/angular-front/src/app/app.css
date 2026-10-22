@@ -1,0 +1,40 @@
+.app-navbar {
+  background: linear-gradient(110deg, #32144f 0%, #5b2a86 55%, #743ca1 100%);
+  box-shadow: 0 0.35rem 1rem rgba(50, 20, 79, 0.18);
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .nav-link {
+  color: #fff;
+}
+
+.app-navbar .nav-link {
+  border-radius: 2rem;
+  padding: 0.55rem 1rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.brand-mark {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #5b2a86;
+}
+
+.navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
+}

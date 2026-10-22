@@ -27,16 +27,6 @@ public class EbankChatbotController {
         return ebankAIAgent.chat(new Prompt(query));
     }
 
-    @GetMapping(value = "/chatStream",
-            produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> chatStream(
-            @RequestParam(defaultValue = "bonjour") String query,
-            @RequestParam(defaultValue = "default-conversation")
-            String conversationId) {
-
-        return ebankAIAgent.chatStream(
-                new Prompt(query));
-    }
 
     @GetMapping(value = "/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chatStream(@RequestParam(defaultValue = "bonjour") String query) {

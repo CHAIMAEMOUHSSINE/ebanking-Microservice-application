@@ -124,7 +124,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
     @Override
     public String getBotUsername() {
-        return "Ebank23Bot";
+        return "Ebank004bot";
     }
 
     @Override

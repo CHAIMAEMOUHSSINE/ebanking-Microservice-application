@@ -1,0 +1,42 @@
+.accounts-page {
+  max-width: 1180px;
+}
+
+.page-title {
+  color: #32144f;
+}
+
+.summary-card {
+  border: 1px solid #eadcf2 !important;
+  border-radius: 1rem;
+}
+
+.summary-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.8rem;
+  background: #f0e4f7;
+  color: #6f3b91;
+  font-size: 1.25rem;
+}
+
+.accounts-table-card {
+  border: 1px solid #eadcf2 !important;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.accounts-table-card .table > :not(caption) > * > * {
+  padding: 1rem;
+}
+
+.account-id {
+  color: #6f3b91;
+}
+
+.empty-state {
+  color: #6d6078;
+}

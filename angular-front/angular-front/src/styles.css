@@ -1,3 +1,69 @@
-/* You can add global styles to this file, and also import other style files */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
+
+body {
+  min-width: 320px;
+  background: #f8f5fb;
+  color: #2f2140;
+}
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+::selection {
+  background: #d9c2eb;
+  color: #32144f;
+}
+
+.text-primary {
+  color: #6f3b91 !important;
+}
+
+.bg-primary,
+.btn-primary {
+  background-color: #6f3b91 !important;
+  border-color: #6f3b91 !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #582d75 !important;
+  border-color: #582d75 !important;
+}
+
+.btn-outline-primary {
+  color: #6f3b91;
+  border-color: #a77bc1;
+}
+
+.btn-outline-primary:hover {
+  background: #6f3b91;
+  border-color: #6f3b91;
+}
+
+.table thead th {
+  color: #4b2863;
+}
+
+/* Markdown tables inside the bot bubbles */
+markdown table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+markdown th, markdown td {
+  border: 1px solid #dee2e6;
+  padding: 0.4rem 0.65rem;
+}
+markdown thead th {
+  background: #6f3b91;
+  color: #fff;
+}
+markdown tbody tr:nth-child(even) {
+  background: #f8f9fa;
+}
+markdown p:last-child {
+  margin-bottom: 0;
+}

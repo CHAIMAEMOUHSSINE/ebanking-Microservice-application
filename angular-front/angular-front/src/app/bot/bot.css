@@ -1,12 +1,14 @@
 .chat-card {
   overflow: hidden;
+  border: 1px solid #eadcf2 !important;
+  border-radius: 1rem;
 }
 
 .chat-body {
   height: 60vh;
   overflow-y: auto;
   padding: 1.25rem;
-  background: #f8f9fc;
+  background: #fbf9fd;
 }
 
 .avatar {
@@ -27,13 +29,13 @@
 }
 
 .bubble-user {
-  background: #0d6efd;
+  background: #6f3b91;
   color: #fff;
   border-bottom-right-radius: 0.25rem;
 }
 
 .bubble-bot {
   background: #fff;
-  border: 1px solid #e3e7ef;
+  border: 1px solid #eadcf2;
   border-bottom-left-radius: 0.25rem;
 }
