@@ -277,6 +277,16 @@ adding telegram and discord
 <img width="1350" height="1030" alt="image" src="https://github.com/user-attachments/assets/6c0b13ab-2412-4b63-af48-e1f931543e3f" />
 <img width="1587" height="1565" alt="image" src="https://github.com/user-attachments/assets/bc5487ff-5e66-4418-9bc5-70907e17545f" />
 <img width="1410" height="1292" alt="image" src="https://github.com/user-attachments/assets/28413b9e-a277-4464-b8c8-6d2532fe8364" />
+#### chatbot de telegram Ebank004bot
+<img width="876" height="654" alt="image" src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" />
+#### Frontend Angular 
+<img width="3837" height="1785" alt="image" src="https://github.com/user-attachments/assets/09222510-c58d-4b44-a85f-31414effd6fc" />
+<img width="876" height="654" alt="image" src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" />
+#### Bot 
+<img width="3837" height="1787" alt="image" src="https://github.com/user-attachments/assets/f4bc312f-fc38-4ce0-946f-983a890c6784" />
+
+
+
 
 
 
