@@ -281,7 +281,6 @@ adding telegram and discord
 <img width="876" height="654" alt="image" src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" />
 #### Frontend Angular 
 <img width="3837" height="1785" alt="image" src="https://github.com/user-attachments/assets/09222510-c58d-4b44-a85f-31414effd6fc" />
-<img width="876" height="654" alt="image" src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" />
 #### Bot 
 <img width="3837" height="1787" alt="image" src="https://github.com/user-attachments/assets/f4bc312f-fc38-4ce0-946f-983a890c6784" />
 
