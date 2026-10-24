@@ -1,384 +1,453 @@
+<div align="center">
+
 # E-Banking Microservices Application
 
-A microservices-based e-banking application developed using **Java, Spring Boot, and Spring Cloud**. This project demonstrates how to decompose a backend application into independent services, expose REST APIs, centralize request routing through an API Gateway, and manage service registration and discovery.
+**A modular digital banking backend with an AI-powered assistant and multi-platform chatbot integrations.**
+
+Built with Java, Spring Boot, Spring Cloud, Angular, and Spring AI.
+
+[![Java](https://img.shields.io/badge/Java-Backend-orange?logo=openjdk)](https://www.java.com/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Microservices-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-Distributed%20Systems-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud)
+[![Angular](https://img.shields.io/badge/Angular-Frontend-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![Spring AI](https://img.shields.io/badge/Spring%20AI-AI%20Assistant-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-ai)
+
+</div>
+
+---
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Architecture](#architecture)
-- [Technologies Used](#technologies-used)
-- [1. Customer Service](#1-customer-service)
-- [2. E-Bank Service](#2-e-bank-service)
-- [3. API Gateway](#3-api-gateway)
-- [4. Discovery Service](#4-discovery-service)
-- [API Endpoints](#api-endpoints)
-- [Running the Application](#running-the-application)
-- [Key Learning Objectives](#key-learning-objectives)
+- [Frontend Preview](#frontend-preview)
+- [Technology Stack](#technology-stack)
+- [Core Services](#core-services)
+  - [Customer Service](#1-customer-service)
+  - [E-Bank Service](#2-e-bank-service)
+  - [API Gateway](#3-api-gateway)
+  - [Discovery Service](#4-discovery-service)
+- [AI Banking Assistant](#ai-banking-assistant)
+- [Telegram and Discord Integrations](#telegram-and-discord-integrations)
+- [API Reference](#api-reference)
+- [Getting Started](#getting-started)
+- [Key Concepts](#key-concepts)
+- [Possible Enhancements](#possible-enhancements)
+- [Author](#author)
 
 ## Overview
 
-The application is organized into four main components:
+This project explores a modular e-banking system built with **Spring Boot microservices**. It separates customer and account responsibilities into independent services, routes requests through a central API Gateway, and includes service discovery with **Netflix Eureka**.
 
-- **Customer Service:** Manages customer information and exposes customer-related REST endpoints.
-- **E-Bank Service:** Manages bank account information and exposes account-related REST endpoints.
-- **API Gateway:** Provides a single entry point for client requests and routes them to the appropriate microservice.
-- **Discovery Service:** Provides service registration and discovery, allowing microservices to register themselves and be located by other components.
+The application also includes an **AI-powered banking assistant** exposed through a REST API, with conversation memory and chatbot integrations for **Telegram and Discord**. An Angular frontend provides a user-facing interface.
 
-The goal is to understand how independent Spring Boot applications can work together to build a modular and maintainable backend system.
+### Highlights
+
+- Modular backend organized around independent Spring Boot services.
+- REST APIs for customer and bank-account operations.
+- Centralized routing through Spring Cloud Gateway.
+- Service registration and discovery with Eureka.
+- Interactive API documentation and testing with Swagger UI / OpenAPI.
+- AI-powered natural-language banking assistant with conversation context.
+- Telegram and Discord chatbot integrations.
+- Angular frontend.
 
 ## Architecture
 
-The following picture illustrates the architecture of the application.
+The application is composed of separate services with distinct responsibilities.
 
-<img width="2560" height="1462" alt="image" src="https://github.com/user-attachments/assets/cb13de80-47a3-4adf-aa23-7e47193521f4" />
+<img src="https://github.com/user-attachments/assets/cb13de80-47a3-4adf-aa23-7e47193521f4" alt="E-banking microservices architecture diagram" width="900" />
 
-
-### Architecture Components
+### Service overview
 
 | Component | Port | Responsibility |
 |---|---:|---|
-| Customer Service | `8056` | Customer management |
-| E-Bank Service | `8057` | Bank account management |
-| API Gateway | `9999` | Request routing and centralized entry point |
-| Discovery Service | `8761` | Service registration and discovery |
+| Customer Service | `8056` | Customer management and customer REST endpoints |
+| E-Bank Service | `8057` | Bank-account operations and account REST endpoints |
+| API Gateway | `9999` | Single entry point and request routing |
+| Discovery Service (Eureka) | `8761` | Service registry and discovery dashboard |
+| EbankChatbot | `8058` | AI assistant REST endpoint and conversation handling |
+| Angular frontend | `4200`* | User interface, depending on local configuration |
 
-### Request Flow
+<sub>*The frontend port may differ depending on the Angular development-server configuration.</sub>
 
-1. The client sends a request to the API Gateway.
-2. The gateway routes the request to the appropriate backend service.
-3. The Customer Service or E-Bank Service processes the request.
-4. The selected service returns the response through the gateway.
-5. The Discovery Service maintains information about registered services so that service instances can be located when discovery is configured.
+### Typical request flow
 
-## Technologies Used
+1. A client interacts with the Angular frontend or calls an API.
+2. Requests to the backend can pass through the API Gateway.
+3. The gateway forwards a request to the relevant service based on its route configuration.
+4. The Customer Service or E-Bank Service processes the request and returns a response.
+5. Eureka provides service registration and discovery for components configured as Eureka clients.
+6. The AI assistant handles natural-language requests through its chatbot endpoint and maintains conversation context using a conversation ID.
 
-| Technology | Purpose |
+> **Configuration note:** Eureka-based discovery only applies to services configured as Eureka clients. The gateway's routing behavior depends on its current route configuration.
+
+## Frontend Preview
+
+The Angular frontend provides a visual interface for interacting with the application.
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/09222510-c58d-4b44-a85f-31414effd6fc" alt="Angular e-banking frontend" width="850" />
+</div>
+
+<details>
+<summary><strong>View additional frontend and bot interface screenshots</strong></summary>
+
+### Angular application
+
+<img src="https://github.com/user-attachments/assets/f4bc312f-fc38-4ce0-946f-983a890c6784" alt="Additional application interface screenshot" width="800" />
+
+</details>
+
+## Technology Stack
+
+| Area | Technologies |
 |---|---|
-| Java | Backend development |
-| Spring Boot | Building independent microservices |
-| Spring Web | Creating RESTful APIs |
-| Spring Cloud Gateway | API routing and request forwarding |
-| Spring Cloud Netflix Eureka | Service registration and discovery |
-| Swagger / OpenAPI | API documentation and testing |
-| Maven | Dependency management and project build |
-| H2 Database | Lightweight database, where configured |
+| Backend | Java, Spring Boot, Spring Web |
+| Microservices and routing | Spring Cloud Gateway |
+| Service discovery | Spring Cloud Netflix Eureka |
+| AI assistant | Spring AI, language-model integration |
+| Frontend | Angular |
+| API documentation | Swagger UI / OpenAPI |
+| Build and dependencies | Maven / Maven Wrapper |
+| Database | H2, where configured |
+| Chat platforms | Telegram Bot API, Discord bot integration |
 
-## 1. Customer Service
+## Core Services
 
-The Customer Service manages customer information and provides REST endpoints for accessing and creating customer records.
+### 1. Customer Service
 
-### Main Components
+Responsible for customer data and customer-related REST operations.
 
-- `CustomerServiceApplication`: Main entry point of the Customer Service.
-- `Customer`: Entity representing a customer.
-- `CustomerService`: Service layer responsible for customer-related business logic.
-- `CustomerRestController`: REST controller exposing customer endpoints.
+**Main components**
+- `CustomerServiceApplication` — application entry point.
+- `Customer` — customer domain entity.
+- `CustomerService` — customer business logic.
+- `CustomerRestController` — customer REST endpoints.
 
-### Project Structure
+<details>
+<summary><strong>View Customer Service implementation screenshots</strong></summary>
 
-<img width="2315" height="1265" alt="Customer Service project structure" src="https://github.com/user-attachments/assets/5ebe98ad-adf3-4b75-806c-2a984695a7c4" />
+#### Project structure
 
-### CustomerServiceApplication
+<img src="https://github.com/user-attachments/assets/5ebe98ad-adf3-4b75-806c-2a984695a7c4" alt="Customer Service project structure" width="800" />
 
-<img width="1752" height="1382" alt="CustomerServiceApplication" src="https://github.com/user-attachments/assets/e0592da1-95d2-494a-b600-bbeeca78dde4" />
+#### Application entry point
 
-### CustomerService
+<img src="https://github.com/user-attachments/assets/e0592da1-95d2-494a-b600-bbeeca78dde4" alt="CustomerServiceApplication" width="800" />
 
-<img width="2075" height="1695" alt="CustomerService implementation" src="https://github.com/user-attachments/assets/ee367296-403d-4921-8609-b38346d7eac1" />
+#### Service layer
 
-### Customer Entity
+<img src="https://github.com/user-attachments/assets/ee367296-403d-4921-8609-b38346d7eac1" alt="CustomerService implementation" width="800" />
 
-<img width="1690" height="1397" alt="Customer entity" src="https://github.com/user-attachments/assets/212efd22-5af3-4ba8-adaf-015db8393bdc" />
+#### Customer entity
 
-### CustomerRestController
+<img src="https://github.com/user-attachments/assets/212efd22-5af3-4ba8-adaf-015db8393bdc" alt="Customer entity" width="800" />
 
-<img width="3222" height="1240" alt="Customer REST controller" src="https://github.com/user-attachments/assets/9efece32-33c2-44cc-9790-94f9707ca1c3" />
+#### REST controller
 
-### Testing the Customer API
+<img src="https://github.com/user-attachments/assets/9efece32-33c2-44cc-9790-94f9707ca1c3" alt="Customer REST controller" width="800" />
 
-Retrieve customers directly from the Customer Service:
+</details>
+
+#### Test the Customer API
 
 ```http
 GET http://localhost:8056/customers
 ```
 
-<img width="1287" height="1135" alt="Customer API response" src="https://github.com/user-attachments/assets/1d4b00e9-27ea-4437-81dd-0ede03eab25c" />
+<img src="https://github.com/user-attachments/assets/1d4b00e9-27ea-4437-81dd-0ede03eab25c" alt="Customer API response" width="750" />
 
-### Swagger UI
+#### Swagger UI
 
-Interactive API documentation:
+When the service is running, open:
 
-[http://localhost:8056/swagger-ui/index.html](http://localhost:8056/swagger-ui/index.html)
+`http://localhost:8056/swagger-ui/index.html`
+
+<details>
+<summary><strong>View Swagger API test screenshots</strong></summary>
 
 **GET — Retrieve customers**
 
-<img width="3460" height="1762" alt="Swagger GET customers" src="https://github.com/user-attachments/assets/2ab3d288-a382-48f9-a7cc-a2ff7127cded" />
+<img src="https://github.com/user-attachments/assets/2ab3d288-a382-48f9-a7cc-a2ff7127cded" alt="Swagger GET customers" width="800" />
 
 **POST — Create a customer**
 
-<img width="3470" height="1887" alt="Swagger POST customers" src="https://github.com/user-attachments/assets/3c0d8a6f-76a2-4d6e-b984-ad2370fc7f36" />
+<img src="https://github.com/user-attachments/assets/3c0d8a6f-76a2-4d6e-b984-ad2370fc7f36" alt="Swagger POST customers" width="800" />
 
-**Additional customer endpoint test**
+**Additional endpoint test**
 
-<img width="1835" height="1845" alt="Customer endpoint test" src="https://github.com/user-attachments/assets/9b89f424-5f90-48e3-bea0-4210a0370d68" />
+<img src="https://github.com/user-attachments/assets/9b89f424-5f90-48e3-bea0-4210a0370d68" alt="Customer endpoint test" width="800" />
 
-## 2. E-Bank Service
+</details>
 
-The E-Bank Service manages bank account information and exposes REST endpoints for retrieving accounts.
+### 2. E-Bank Service
 
-### Main Responsibilities
+Responsible for bank-account data and account-related REST endpoints. Keeping this functionality separate from customer management helps maintain clear service boundaries.
 
-- Represent bank accounts using dedicated domain entities.
-- Implement account-related business logic.
-- Expose account data through REST APIs.
-- Separate account management from customer management.
+#### Project structure
 
-### Project Structure
+<img src="https://github.com/user-attachments/assets/e9e9e7ae-46eb-4b44-b73b-4598b8146d2b" alt="E-Bank Service project structure" width="800" />
 
-<img width="3815" height="1557" alt="E-Bank Service project structure" src="https://github.com/user-attachments/assets/e9e9e7ae-46eb-4b44-b73b-4598b8146d2b" />
+#### Application entry point
 
-### EBankServiceApplication
+<img src="https://github.com/user-attachments/assets/52102ab3-8a65-4094-a5bb-86e0ab76b4e1" alt="EBankServiceApplication" width="800" />
 
-<img width="3830" height="1727" alt="EBankServiceApplication" src="https://github.com/user-attachments/assets/52102ab3-8a65-4094-a5bb-86e0ab76b4e1" />
-
-### Testing the Account API
-
-Retrieve bank accounts directly from the E-Bank Service:
+#### Test the Account API
 
 ```http
 GET http://localhost:8057/accounts
 ```
 
-<img width="1872" height="2017" alt="Bank accounts API response" src="https://github.com/user-attachments/assets/28270e2e-5004-4dd5-b044-9533764a2fd3" />
+<img src="https://github.com/user-attachments/assets/28270e2e-5004-4dd5-b044-9533764a2fd3" alt="Bank accounts API response" width="750" />
 
-## 3. API Gateway
+### 3. API Gateway
 
-The API Gateway is the single entry point for accessing the application's backend services.
+The API Gateway acts as a central entry point and forwards incoming requests according to the configured routes.
 
-Instead of requiring clients to communicate directly with each microservice, the gateway forwards requests according to its routing configuration.
+**Benefits of this approach**
+- One entry point for clients.
+- Centralized request routing.
+- A suitable place to integrate cross-cutting concerns such as authentication, logging, and monitoring.
+- Potential support for load balancing when configured with service discovery and appropriate routing.
 
-### Why Use an API Gateway?
+#### Gateway implementation
 
-- **Single entry point:** Clients only need to know the gateway's address.
-- **Routing:** Requests are forwarded to the appropriate backend service.
-- **Centralized security:** Authentication and token validation can be integrated at the gateway.
-- **Monitoring and logging:** Incoming requests can be tracked centrally.
-- **Load balancing:** Requests can be distributed across service instances when properly configured.
+<img src="https://github.com/user-attachments/assets/993e2a05-e88e-43d6-930c-169891a721de" alt="API Gateway implementation" width="800" />
 
-These capabilities depend on the actual gateway configuration. Routing is the core functionality demonstrated here.
+#### Gateway configuration
 
-### Gateway Implementation
+<img src="https://github.com/user-attachments/assets/91efdfce-0e87-4007-b3cf-523b955abdcc" alt="API Gateway application properties" width="750" />
 
-<img width="3125" height="1077" alt="API Gateway implementation" src="https://github.com/user-attachments/assets/993e2a05-e88e-43d6-930c-169891a721de" />
-
-### Application Properties
-
-<img width="1035" height="330" alt="API Gateway application properties" src="https://github.com/user-attachments/assets/91efdfce-0e87-4007-b3cf-523b955abdcc" />
-
-### Testing Through the Gateway
-
-The following request demonstrates access to the account endpoint through the gateway:
+#### Test through the gateway
 
 ```http
 GET http://localhost:9999/accounts
 ```
 
-<img width="1575" height="1870" alt="Accounts endpoint accessed through API Gateway" src="https://github.com/user-attachments/assets/1d7be0bb-e170-4742-81b3-89c942f61480" />
+<img src="https://github.com/user-attachments/assets/1d7be0bb-e170-4742-81b3-89c942f61480" alt="Accounts endpoint accessed through API Gateway" width="750" />
 
-This allows clients to access the account service through the gateway instead of calling port `8057` directly.
+This endpoint demonstrates account access through the gateway rather than calling the E-Bank Service directly.
 
-## 4. Discovery Service
+### 4. Discovery Service
 
-The Discovery Service introduces service registration and discovery into the application using **Spring Cloud Netflix Eureka**.
+The Discovery Service uses **Spring Cloud Netflix Eureka** to maintain a registry of services that are configured to register with it.
 
-Rather than relying exclusively on fixed service addresses, backend services can register themselves with Eureka. Other services and the API Gateway can then discover registered instances when configured to use service discovery.
-
-### Main Responsibilities
-
-- Maintain a registry of available microservices.
-- Allow services to register themselves.
-- Provide a dashboard for viewing registered services.
+**Responsibilities**
+- Maintain a registry of available service instances.
+- Allow configured services to register.
+- Provide a dashboard for inspecting registered services.
 - Support service discovery for components configured to use Eureka.
 
-### Discovery Service Project Structure
+#### Project structure
 
-<img width="1890" height="750" alt="Discovery Service project structure" src="https://github.com/user-attachments/assets/2cef7924-fc09-47ad-924e-91223e8c049d" />
+<img src="https://github.com/user-attachments/assets/2cef7924-fc09-47ad-924e-91223e8c049d" alt="Discovery Service project structure" width="800" />
 
-### Discovery Service Implementation
+#### Implementation
 
-<img width="3835" height="1940" alt="Discovery Service implementation" src="https://github.com/user-attachments/assets/216003e3-fc32-4779-a442-50725abbbb97" />
+<img src="https://github.com/user-attachments/assets/216003e3-fc32-4779-a442-50725abbbb97" alt="Discovery Service implementation" width="800" />
 
-### Application Properties
+#### Configuration
 
-<img width="1965" height="605" alt="Discovery Service application properties" src="https://github.com/user-attachments/assets/59a3e21b-2586-48fd-a32b-3dc143385e02" />
+<img src="https://github.com/user-attachments/assets/59a3e21b-2586-48fd-a32b-3dc143385e02" alt="Discovery Service application properties" width="800" />
 
-### Eureka Dashboard
+When Eureka is running, open the dashboard at:
 
-Once the Discovery Service is running, open the Eureka dashboard:
+`http://localhost:8761/`
 
-[http://localhost:8761/](http://localhost:8761/)
+> **Note:** The Customer Service, E-Bank Service, and API Gateway appear in the registry only when they are configured as Eureka clients and point to the correct Eureka server URL.
 
-### 5. EbankChatbot — AI-Powered Banking Assistant
+## AI Banking Assistant
 
-The **EbankChatbot** module introduces an AI-powered conversational assistant into the e-banking application. It allows users to interact with the banking assistant through natural-language queries and maintains conversation context using a unique conversation ID.
+The `EbankChatbot` module adds a conversational assistant to the banking application. It exposes an HTTP endpoint for user queries and supports conversation context through a `conversationId`.
 
-#### EbanAiAgent
+### Main components
 
-The `EbanAiAgent` class handles the AI assistant's conversational logic and interaction with the language model.
+- **`EbanAiAgent`** — manages the assistant's conversational logic and interaction with the language model.
+- **`EbankChatbotController`** — exposes the assistant through a REST endpoint.
+- **Conversation memory** — associates messages with a conversation ID to support contextual follow-up questions.
 
-<img width="3185" height="1337" alt="EbanAiAgent implementation" src="https://github.com/user-attachments/assets/afa3568d-e9b7-4da6-ba66-47a6a979badd" />
+<details>
+<summary><strong>View AI assistant implementation and API screenshots</strong></summary>
 
-#### EbankChatbotController
+#### AI agent
 
-The `EbankChatbotController` exposes the chatbot through a REST API, allowing clients to submit questions and receive AI-generated responses.
+<img src="https://github.com/user-attachments/assets/afa3568d-e9b7-4da6-ba66-47a6a979badd" alt="EbanAiAgent implementation" width="800" />
 
-<img width="3292" height="1155" alt="EbankChatbotController implementation" src="https://github.com/user-attachments/assets/13aebc79-847d-442e-99ed-7f62267da2b3" />
+#### Chatbot controller
 
-#### Application Properties
+<img src="https://github.com/user-attachments/assets/13aebc79-847d-442e-99ed-7f62267da2b3" alt="EbankChatbotController implementation" width="800" />
 
-The application configuration defines the chatbot's settings and the properties required to run the service.
+#### Application properties
 
-<img width="2592" height="687" alt="EbankChatbot application properties" src="https://github.com/user-attachments/assets/ad48a193-65e0-4926-acd4-7bff713215fe" />
+<img src="https://github.com/user-attachments/assets/ad48a193-65e0-4926-acd4-7bff713215fe" alt="EbankChatbot application properties" width="800" />
 
-#### Testing the Chatbot API
+</details>
 
-The chatbot is accessible through the following endpoint:
+### Test the chatbot API
 
 ```http
 GET http://localhost:8058/chat?query=Bonjour&conversationId=test-123
 ```
 
-- `query`: The user's message.
-- `conversationId`: A unique identifier used to associate messages with the same conversation.
+- `query` — the user's message.
+- `conversationId` — an identifier used to associate messages with the same conversation.
 
-<img width="1847" height="300" alt="Chatbot REST API response" src="https://github.com/user-attachments/assets/12236e20-fea3-4e00-8ac8-d39792b1533e" />
+<img src="https://github.com/user-attachments/assets/12236e20-fea3-4e00-8ac8-d39792b1533e" alt="Chatbot REST API response" width="750" />
+
+Swagger UI is available locally at:
+
+`http://localhost:8058/swagger-ui/index.html`
+
+<details>
+<summary><strong>View Swagger and conversation-memory tests</strong></summary>
 
 #### Swagger UI
 
-The chatbot endpoint can also be tested interactively through Swagger UI:
+<img src="https://github.com/user-attachments/assets/2449e131-7c32-41d2-bb92-5e2e617cf85a" alt="EbankChatbot Swagger UI testing" width="800" />
 
-[Open EbankChatbot API Documentation](http://localhost:8058/swagger-ui/index.html#/ebank-chatbot-controller/chat)
+#### Conversation memory
 
-<img width="1677" height="1777" alt="EbankChatbot Swagger UI testing" src="https://github.com/user-attachments/assets/2449e131-7c32-41d2-bb92-5e2e617cf85a" />
+<img src="https://github.com/user-attachments/assets/dc4b49a4-8c7f-40fa-a40e-94ba598b53d8" alt="Testing chatbot conversation memory" width="800" />
 
-#### Conversation Memory
+#### Example conversation
 
-The chatbot supports conversation memory, allowing it to retain relevant context between successive messages associated with the same `conversationId`. This enables more coherent, context-aware interactions instead of treating every message as an entirely separate conversation.
+<img src="https://github.com/user-attachments/assets/cae84571-822c-46b7-87e5-13969530d240" alt="EbankChatbot conversation example" width="800" />
 
-<img width="1725" height="732" alt="Testing chatbot conversation memory" src="https://github.com/user-attachments/assets/dc4b49a4-8c7f-40fa-a40e-94ba598b53d8" />
+</details>
 
-#### Chatbot Interaction Example
+## Telegram and Discord Integrations
 
-The following screenshot illustrates an example of interacting with the banking assistant and testing its conversational capabilities.
+The assistant is also connected to messaging platforms, allowing users to interact with the banking chatbot outside the web interface.
 
-<img width="1785" height="1655" alt="EbankChatbot conversation example" src="https://github.com/user-attachments/assets/cae84571-822c-46b7-87e5-13969530d240" />
-adding telegram and discord 
+### Telegram
 
-<img width="1350" height="1030" alt="image" src="https://github.com/user-attachments/assets/6c0b13ab-2412-4b63-af48-e1f931543e3f" />
-<img width="1587" height="1565" alt="image" src="https://github.com/user-attachments/assets/bc5487ff-5e66-4418-9bc5-70907e17545f" />
-<img width="1410" height="1292" alt="image" src="https://github.com/user-attachments/assets/28413b9e-a277-4464-b8c8-6d2532fe8364" />
-#### chatbot de telegram Ebank004bot
-<img width="876" height="654" alt="image" src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" />
-#### Frontend Angular 
-<img width="3837" height="1785" alt="image" src="https://github.com/user-attachments/assets/09222510-c58d-4b44-a85f-31414effd6fc" />
-#### Bot 
-<img width="3837" height="1787" alt="image" src="https://github.com/user-attachments/assets/f4bc312f-fc38-4ce0-946f-983a890c6784" />
+The Telegram bot is named **`Ebank004bot`**.
 
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/6773e23a-f89b-4339-97ba-6e3ba3a3dcc5" alt="Ebank004bot Telegram conversation" width="650" />
+</div>
 
+<details>
+<summary><strong>View additional Telegram and Discord integration screenshots</strong></summary>
 
+<img src="https://github.com/user-attachments/assets/6c0b13ab-2412-4b63-af48-e1f931543e3f" alt="Chatbot messaging integration screenshot 1" width="750" />
 
+<img src="https://github.com/user-attachments/assets/bc5487ff-5e66-4418-9bc5-70907e17545f" alt="Chatbot messaging integration screenshot 2" width="750" />
 
+<img src="https://github.com/user-attachments/assets/28413b9e-a277-4464-b8c8-6d2532fe8364" alt="Chatbot messaging integration screenshot 3" width="750" />
 
-**Key features demonstrated:**
+</details>
 
-- AI-powered natural-language interaction.
-- REST API integration with Spring Boot.
-- Interactive endpoint testing through Swagger UI.
-- Conversation context management using conversation IDs.
-- A foundation for integrating intelligent conversational features into an e-banking microservices architecture.
+These integrations demonstrate how the same assistant experience can be made accessible through different messaging channels. Bot credentials and API keys should be supplied through environment variables or local configuration and **must never be committed to the repository**.
 
+## API Reference
 
+The following local endpoints are documented in the current project setup.
 
-The dashboard allows you to inspect registered application instances and their availability.
-
-**Important:** To see the Customer Service, E-Bank Service, and API Gateway in the registry, configure them as Eureka clients and ensure that they use the correct Eureka server URL.
-
-## API Endpoints
-
-The following endpoints are available for direct testing based on the current local configuration.
-
-| Service | Method | Endpoint | Description |
+| Service | Method | Endpoint | Purpose |
 |---|---|---|---|
-| Customer Service | GET | `http://localhost:8056/customers` | Retrieve customers |
-| Customer Service | POST | `http://localhost:8056/customers` | Create a customer |
-| E-Bank Service | GET | `http://localhost:8057/accounts` | Retrieve bank accounts |
-| API Gateway | GET | `http://localhost:9999/accounts` | Retrieve accounts through the gateway |
-| Discovery Service | GET | `http://localhost:8761/` | Open the Eureka dashboard |
+| Customer Service | `GET` | `http://localhost:8056/customers` | Retrieve customers |
+| Customer Service | `POST` | `http://localhost:8056/customers` | Create a customer |
+| E-Bank Service | `GET` | `http://localhost:8057/accounts` | Retrieve bank accounts |
+| API Gateway | `GET` | `http://localhost:9999/accounts` | Retrieve accounts through the gateway |
+| EbankChatbot | `GET` | `http://localhost:8058/chat?query=Bonjour&conversationId=test-123` | Send a message to the assistant |
+| Eureka | `GET` | `http://localhost:8761/` | Open the discovery dashboard |
 
-## Running the Application
+Swagger UI URLs:
+
+- Customer Service: `http://localhost:8056/swagger-ui/index.html`
+- EbankChatbot: `http://localhost:8058/swagger-ui/index.html`
+
+These URLs use `localhost` and are intended for local development while the corresponding services are running.
+
+## Getting Started
 
 ### Prerequisites
 
-- Java Development Kit (JDK)
-- Maven or the Maven Wrapper
-- An IDE such as IntelliJ IDEA or Visual Studio Code
+- A compatible JDK for the project.
+- Maven or the included Maven Wrapper.
+- An IDE such as IntelliJ IDEA or Visual Studio Code.
+- Node.js and npm if running the Angular frontend.
+- Required environment variables or local configuration for the AI provider and messaging bots.
 
-### Startup Order
+### Start the backend services
 
-For local development, start the services in the following order:
+Start each service from its own project directory. A typical startup order is:
 
-1. **Discovery Service** — start Eureka on port `8761`.
-2. **Customer Service** — start the customer API on port `8056`.
-3. **E-Bank Service** — start the account API on port `8057`.
-4. **API Gateway** — start the gateway on port `9999`.
+1. **Discovery Service** — port `8761`.
+2. **Customer Service** — port `8056`.
+3. **E-Bank Service** — port `8057`.
+4. **API Gateway** — port `9999`.
+5. **EbankChatbot** — port `8058`.
 
-Starting Eureka first allows the other services to register with it, provided that their Eureka client configurations are enabled and correct.
+The discovery service should be started first if the other services are configured to register with Eureka.
 
-### Run Each Service
+Run a Spring Boot service with the Maven Wrapper:
 
-Open a terminal in the directory of each Spring Boot service and run:
-
+**Linux / macOS**
 ```bash
 ./mvnw spring-boot:run
 ```
 
-On Windows, use:
-
+**Windows PowerShell**
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Alternatively, run the main application class from your IDE.
+You can also run each service's main application class from your IDE.
 
-Verify the configured ports and database settings in each service's `application.properties` or `application.yml` file before starting the application.
+### Start the Angular frontend
 
-## Key Learning Objectives
+From the frontend project directory, install dependencies and start the development server:
 
-Through this project, the following concepts are explored:
+```bash
+npm install
+npm start
+```
 
-- Designing a backend using microservices architecture.
-- Separating business responsibilities into independent services.
-- Developing REST APIs with Spring Boot.
-- Testing APIs with Swagger UI.
-- Configuring centralized routing with Spring Cloud Gateway.
-- Registering and discovering services using Eureka.
-- Understanding how clients access backend services through a gateway.
-- Preparing the application for future improvements such as centralized security, containerization, and automated deployment.
+If the project does not define an `npm start` script, use the script listed in its `package.json` (commonly `ng serve`).
 
-## Future Improvements
+### Configuration checklist
 
-Possible next steps include:
+Before running the complete application:
 
-- Integrating Spring Security and JWT-based authentication.
-- Implementing customer-account communication using OpenFeign or REST clients.
-- Adding centralized configuration with Spring Cloud Config.
-- Containerizing the services with Docker and Docker Compose.
-- Adding automated unit and integration tests.
-- Integrating centralized logging and monitoring.
-- Configuring load balancing across multiple instances.
+- Confirm that each service uses the expected port.
+- Check database configuration in `application.properties` or `application.yml`.
+- Configure Eureka client URLs where service discovery is required.
+- Supply AI-provider credentials through environment variables or a local, untracked configuration file.
+- Configure Telegram and Discord bot credentials securely.
+- Never commit API keys, bot tokens, passwords, or other secrets.
 
----
+## Key Concepts
 
-**Author:** [Chaimae Mouhssine](https://github.com/CHAIMAEMOUHSSINE)
+This project provides practical experience with:
 
-**Repository:** [ebanking-Microservice-application](https://github.com/CHAIMAEMOUHSSINE/ebanking-Microservice-application)
+- Microservices architecture and separation of responsibilities.
+- REST API development with Spring Boot.
+- API routing with Spring Cloud Gateway.
+- Service registration and discovery with Eureka.
+- API documentation and endpoint testing with Swagger UI.
+- AI assistant integration and conversational memory.
+- Integrating a backend assistant with Telegram and Discord.
+- Connecting a frontend to backend APIs.
+
+## Possible Enhancements
+
+Potential next steps include:
+
+- Add Spring Security and JWT-based authentication and authorization.
+- Expand service-to-service communication with OpenFeign or REST clients where needed.
+- Add centralized configuration with Spring Cloud Config.
+- Containerize services using Docker and Docker Compose.
+- Add automated unit and integration tests.
+- Introduce centralized logging, monitoring, and health checks.
+- Configure and test load balancing across service instances.
+- Improve secret management and deployment automation.
+
+## Author
+
+**Chaimae Mouhssine**
+
+- GitHub: [CHAIMAEMOUHSSINE](https://github.com/CHAIMAEMOUHSSINE)
+- Repository: [ebanking-Microservice-application](https://github.com/CHAIMAEMOUHSSINE/ebanking-Microservice-application)
