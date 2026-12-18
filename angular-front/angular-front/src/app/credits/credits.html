@@ -1,0 +1,346 @@
+<div class="page-wrap credits-page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Vue d'ensemble</div>
+      <h2 class="page-heading">Demandes de crédit</h2>
+      <p class="page-sub">
+        Bienvenue {{ auth.fullName() || auth.username() || 'Client' }} — confirmez votre demande en quelques secondes,
+        votre identité est automatiquement vérifiée depuis votre session Keycloak.
+      </p>
+    </div>
+    <div class="head-actions">
+      <span class="identity-pill client-card">
+        <i class="bi bi-shield-check"></i>
+        <span>
+          <strong>{{ auth.fullName() || auth.username() || 'Client' }} · client #{{ auth.customerId() || '—' }}</strong>
+          <small>{{ auth.email() }} · ROLE_CLIENT</small>
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="metric-grid mb-4">
+    <div class="metric-card">
+      <div>
+        <div class="metric-label">Demandes totales</div>
+        <div class="metric-value">{{ counts().total }}</div>
+        <div class="metric-sub">depuis votre espace</div>
+      </div>
+      <span class="icon-tile"><i class="bi bi-collection"></i></span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-label">En attente</div>
+        <div class="metric-value">{{ counts().pending }}</div>
+        <div class="metric-sub">en cours d'examen</div>
+      </div>
+      <span class="icon-tile warning"><i class="bi bi-hourglass-split"></i></span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-label">Acceptées</div>
+        <div class="metric-value">{{ counts().approved }}</div>
+        <div class="metric-sub">demandes validées</div>
+      </div>
+      <span class="icon-tile success"><i class="bi bi-check2-circle"></i></span>
+    </div>
+    <div class="metric-card">
+      <div>
+        <div class="metric-label">Refusées</div>
+        <div class="metric-value">{{ counts().rejected }}</div>
+        <div class="metric-sub">demandes refusées</div>
+      </div>
+      <span class="icon-tile danger"><i class="bi bi-x-circle"></i></span>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+      <div>{{ errorMessage() }}</div>
+    </div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert-success d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-check-circle-fill mt-1"></i>
+      <div>{{ successMessage() }}</div>
+    </div>
+  }
+
+  <div class="row g-4">
+    <!-- Credit request form + Telegram association -->
+    <div class="col-xl-4">
+      <div class="surface-card form-card">
+        <div class="section-head">
+          <div>
+            <h5 class="section-title"><i class="bi bi-file-earmark-plus"></i>Nouvelle demande de crédit</h5>
+            <p class="section-sub">Renseignez le montant et la durée souhaités.</p>
+          </div>
+          <span class="step-pill">Étape 1 / 1</span>
+        </div>
+        <div class="card-pad">
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label for="amount" class="form-label">Montant du crédit</label>
+              <div class="input-group input-group-lg">
+                <input
+                  id="amount"
+                  type="number"
+                  class="form-control amount-input"
+                  formControlName="amount"
+                  min="100"
+                  max="10000000"
+                  step="100"
+                  placeholder="50000"
+                />
+                <span class="input-group-text">MAD</span>
+              </div>
+              <div class="field-hint">Entre 100 et 10 000 000 MAD</div>
+              @if (serverError('amount')) {
+                <div class="text-danger small mt-1">{{ serverError('amount') }}</div>
+              } @else if (isInvalid('amount')) {
+                @if (amountControl.hasError('required')) {
+                  <div class="text-danger small mt-1">Le montant est obligatoire.</div>
+                } @else if (amountControl.hasError('min')) {
+                  <div class="text-danger small mt-1">Le montant minimum est de 100 MAD.</div>
+                } @else if (amountControl.hasError('max')) {
+                  <div class="text-danger small mt-1">Le montant maximum est de 10 000 000 MAD.</div>
+                }
+              }
+            </div>
+
+            <div class="mb-2">
+              <label for="durationMonths" class="form-label">Durée en mois</label>
+              <div class="input-group input-group-lg">
+                <input
+                  id="durationMonths"
+                  type="number"
+                  class="form-control"
+                  formControlName="durationMonths"
+                  min="6"
+                  max="360"
+                  step="1"
+                  placeholder="36"
+                />
+                <span class="input-group-text">mois</span>
+              </div>
+              <div class="duration-chips mt-2">
+                @for (months of durationOptions; track months) {
+                  <button
+                    type="button"
+                    class="duration-chip"
+                    [class.active]="form.controls.durationMonths.value === months"
+                    (click)="setDuration(months)"
+                  >
+                    {{ months }} mois
+                  </button>
+                }
+              </div>
+              @if (serverError('durationMonths')) {
+                <div class="text-danger small mt-1">{{ serverError('durationMonths') }}</div>
+              } @else if (isInvalid('durationMonths')) {
+                @if (durationControl.hasError('required')) {
+                  <div class="text-danger small mt-1">La durée est obligatoire.</div>
+                } @else if (durationControl.hasError('min')) {
+                  <div class="text-danger small mt-1">La durée minimale est de 6 mois.</div>
+                } @else if (durationControl.hasError('max')) {
+                  <div class="text-danger small mt-1">La durée maximale est de 360 mois.</div>
+                }
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mt-3" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Envoi en cours...
+              } @else {
+                <i class="bi bi-check2-circle me-2"></i>Confirmer la demande
+              }
+            </button>
+            <div class="secure-note">
+              <i class="bi bi-lock"></i>
+              <span>Le client n'est pas envoyé par Angular : le backend le déduit du token Keycloak.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Telegram association -->
+      <div class="surface-card telegram-card mt-4">
+        <div class="section-head">
+          <div>
+            <h5 class="section-title"><i class="bi bi-telegram"></i>Associer Telegram</h5>
+            <p class="section-sub">Déposez aussi des demandes depuis le bot Telegram.</p>
+          </div>
+          <span class="channel-badge channel-telegram"><i class="bi bi-telegram"></i>Bot</span>
+        </div>
+        <div class="card-pad">
+          @if (telegramError()) {
+            <div class="alert alert-danger py-2 small" role="alert">{{ telegramError() }}</div>
+          }
+          @if (telegramMessage()) {
+            <div class="alert alert-info py-2 small" role="alert">{{ telegramMessage() }}</div>
+          }
+
+          @if (telegramStatus()?.linked) {
+            <div class="linked-box">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="linked-icon"><i class="bi bi-check-lg"></i></span>
+                <span class="fw-semibold">Compte Telegram associé</span>
+              </div>
+              <div class="linked-meta">
+                <div><span>Client</span><strong>{{ telegramStatus()?.customerName }} (#{{ telegramStatus()?.customerId }})</strong></div>
+                <div><span>Telegram user ID</span><strong><code>{{ telegramStatus()?.telegramUserId }}</code></strong></div>
+                @if (telegramStatus()?.linkedAt) {
+                  <div><span>Associé le</span><strong>{{ telegramStatus()?.linkedAt | date: 'dd MMM yyyy, HH:mm' }}</strong></div>
+                }
+              </div>
+              <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="refreshTelegramStatus()" [disabled]="telegramLoading()">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Actualiser le statut
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="unlinkTelegram()" [disabled]="telegramLoading()">
+                  <i class="bi bi-link-45deg me-1"></i>Dissocier
+                </button>
+              </div>
+            </div>
+          } @else {
+            <p class="telegram-lead">
+              Générez un code temporaire à usage unique, puis envoyez-le au bot Telegram
+              <strong>&#64;{{ telegramCode()?.botUsername || 'Ebank004bot' }}</strong> avec la commande
+              <code>/link CODE</code> (ou via le lien direct).
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" (click)="generateTelegramCode()" [disabled]="telegramLoading()">
+                @if (telegramLoading()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                } @else {
+                  <i class="bi bi-telegram me-2"></i>
+                }
+                Associer Telegram
+              </button>
+              <button type="button" class="btn btn-outline-primary" (click)="refreshTelegramStatus()" [disabled]="telegramLoading()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualiser le statut
+              </button>
+            </div>
+
+            @if (telegramCode(); as tc) {
+              <div class="association-box mt-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <span class="association-label">Code d'association temporaire</span>
+                  <span class="association-expiry"><i class="bi bi-clock me-1"></i>Valable jusqu'à {{ tc.expiresAt | date: 'HH:mm' }} · usage unique</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="association-code">{{ tc.code }}</span>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="copyCode()">
+                    <i class="bi bi-clipboard me-1"></i>Copier
+                  </button>
+                </div>
+                <ol class="association-steps">
+                  <li>Ouvrez Telegram et cliquez sur « Ouvrir le bot Telegram » (ou envoyez <code>/link {{ tc.code }}</code> à &#64;{{ tc.botUsername }}).</li>
+                  <li>Revenez sur cette page et cliquez sur « Actualiser le statut ».</li>
+                </ol>
+                <a class="btn btn-primary btn-sm" [href]="tc.deepLink" target="_blank" rel="noopener">
+                  <i class="bi bi-telegram me-1"></i>Ouvrir le bot Telegram
+                </a>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Client's own requests -->
+    <div class="col-xl-8">
+      <div class="surface-card requests-card h-100">
+        <div class="section-head">
+          <div>
+            <h5 class="section-title"><i class="bi bi-clock-history"></i>Mes demandes</h5>
+            <p class="section-sub">{{ counts().total }} demande(s) · mises à jour en temps réel avec le back-office.</p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="refreshRequests()"
+            [disabled]="loadingRequests()"
+          >
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 requests-table">
+            <thead>
+              <tr>
+                <th>Référence / date</th>
+                <th>Type / objet</th>
+                <th class="text-end">Montant / durée</th>
+                <th>Statut</th>
+                <th>Décision</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (request of requests(); track request.id) {
+                <tr>
+                  <td>
+                    <span class="ref-chip">{{ request.reference || '#' + request.id }}</span>
+                    <div class="ref-date">
+                      <i class="bi bi-calendar3"></i>
+                      {{ request.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+                    </div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ typeLabels[request.creditType] }}</div>
+                    <div class="muted small">{{ request.purpose }}</div>
+                  </td>
+                  <td class="text-end">
+                    <div class="fw-semibold text-nowrap">{{ request.amount | number: '1.2-2' }} MAD</div>
+                    <div class="muted small text-nowrap">{{ request.durationMonths }} mois</div>
+                  </td>
+                  <td>
+                    <span class="status-badge {{ statusClass(request.status) }}">
+                      <span class="status-dot"></span>{{ statusLabels[request.status] }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (request.status === 'PENDING') {
+                      <span class="muted small"><i class="bi bi-hourglass-split me-1"></i>En cours d'examen</span>
+                    } @else {
+                      <div class="decision-cell">
+                        @if (request.advisorComment) {
+                          <div class="decision-comment">« {{ request.advisorComment }} »</div>
+                        }
+                        @if (request.decidedAt) {
+                          <div class="muted small">{{ request.decidedAt | date: 'dd MMM yyyy' }}</div>
+                        }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-5">
+                    <div class="empty-state">
+                      <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                      @if (loadingRequests()) {
+                        Chargement de vos demandes...
+                      } @else {
+                        Aucune demande de crédit pour le moment. Confirmez votre première demande !
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot-note">
+          <i class="bi bi-info-circle"></i>
+          Les demandes envoyées depuis Telegram apparaissent ici avec la même référence et le même statut.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -37,3 +37,6 @@ build/
 .env.*
 !.env.example
 ebank-bot/src/main/resources/application-local.properties
+ebank-bot/data/
+notification-service/data/
+data/

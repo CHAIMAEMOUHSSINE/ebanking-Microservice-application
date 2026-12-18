@@ -20,6 +20,11 @@ public class CustomerRestController {
         return customerService.getAllCustomers();
     }
 
+    @GetMapping("/customers/by-email")
+    public Customer findCustomerByEmail(@RequestParam String email) {
+        return customerService.findCustomerByEmail(email);
+    }
+
     @GetMapping("/customers/{id}")
     public Customer findCustomerById(@PathVariable Long id) {
         return customerService.findCustomerById(id);

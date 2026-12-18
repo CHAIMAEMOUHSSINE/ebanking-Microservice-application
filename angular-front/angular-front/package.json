@@ -17,6 +17,7 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
+    "angular-oauth2-oidc": "^21.0.3",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.2",
     "bootstrap4": "^0.0.1-security",

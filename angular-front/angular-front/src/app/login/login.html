@@ -1,0 +1,152 @@
+<div class="login-page">
+  <!-- Brand panel -->
+  <section class="login-showcase">
+    <div class="showcase-grid"></div>
+    <div class="showcase-content">
+      <div class="showcase-brand">
+        <span class="brand-logo"><i class="bi bi-bank2"></i></span>
+        <div>
+          <div class="brand-name">eBank</div>
+          <div class="brand-tag">Digital Banking</div>
+        </div>
+      </div>
+
+      <div class="showcase-main">
+        <span class="showcase-chip"><i class="bi bi-stars"></i> Banque digitale nouvelle génération</span>
+        <h1>Pilotez vos finances,<br />simplement et en toute sécurité.</h1>
+        <p>
+          Déposez vos demandes de crédit, suivez leur traitement en temps réel et recevez
+          vos notifications instantanées — depuis le web ou Telegram.
+        </p>
+
+        <div class="showcase-features">
+          <div class="showcase-feature">
+            <span class="feature-icon"><i class="bi bi-shield-check"></i></span>
+            <div>
+              <strong>Authentification bancaire</strong>
+              <span>OpenID Connect & OAuth 2.0 avec Keycloak</span>
+            </div>
+          </div>
+          <div class="showcase-feature">
+            <span class="feature-icon"><i class="bi bi-graph-up-arrow"></i></span>
+            <div>
+              <strong>Crédits en temps réel</strong>
+              <span>Suivi des demandes, décisions et notifications Kafka</span>
+            </div>
+          </div>
+          <div class="showcase-feature">
+            <span class="feature-icon"><i class="bi bi-telegram"></i></span>
+            <div>
+              <strong>Assistant Telegram sécurisé</strong>
+              <span>Association par code temporaire depuis votre espace</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-preview">
+        <div class="preview-head">
+          <div class="preview-title">
+            <span class="preview-icon"><i class="bi bi-cash-coin"></i></span>
+            <div>
+              <strong>Demande de crédit</strong>
+              <span>CR-2026-118</span>
+            </div>
+          </div>
+          <span class="status-badge status-pending"><span class="status-dot"></span>En attente</span>
+        </div>
+        <div class="preview-row">
+          <span>Montant</span>
+          <strong>50 000,00 MAD</strong>
+        </div>
+        <div class="preview-row">
+          <span>Durée</span>
+          <strong>36 mois</strong>
+        </div>
+      </div>
+
+      <div class="showcase-footer">
+        <span>© 2026 eBank</span>
+        <span><i class="bi bi-lock me-1"></i>Connexion chiffrée</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth panel -->
+  <section class="login-auth">
+    <div class="auth-mobile-brand">
+      <span class="brand-logo"><i class="bi bi-bank2"></i></span>
+      <div>
+        <div class="brand-name">eBank</div>
+        <div class="brand-tag">Digital Banking</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-icon"><i class="bi bi-person-lock"></i></div>
+      <h2>Connexion à votre espace</h2>
+      <p class="auth-sub">
+        Authentifiez-vous avec votre compte eBank sécurisé par Keycloak pour accéder à votre espace.
+      </p>
+
+      @if (auth.initError()) {
+        <div class="alert alert-danger small" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ auth.initError() }}
+          <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" (click)="retry()" [disabled]="retrying()">
+            @if (retrying()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            Réessayer la connexion à Keycloak
+          </button>
+        </div>
+      }
+
+      <button type="button" class="btn btn-primary btn-lg sso-btn w-100" (click)="login()" [disabled]="!!auth.initError()">
+        <i class="bi bi-shield-lock"></i>
+        <span>Se connecter avec Keycloak</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </button>
+
+      <div class="auth-divider"><span>Comptes de démonstration</span></div>
+
+      <div class="demo-accounts">
+        <div class="demo-account">
+          <span class="demo-role client"><i class="bi bi-person"></i></span>
+          <div class="demo-info">
+            <strong>Espace client</strong>
+            <span>Chaimae · Halima</span>
+          </div>
+          <div class="demo-creds">
+            <code>client1</code>
+            <code>client123</code>
+          </div>
+        </div>
+        <div class="demo-account">
+          <span class="demo-role advisor"><i class="bi bi-briefcase"></i></span>
+          <div class="demo-info">
+            <strong>Espace conseiller</strong>
+            <span>Conseiller Ebank</span>
+          </div>
+          <div class="demo-creds">
+            <code>conseiller1</code>
+            <code>conseiller123</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-security">
+        <i class="bi bi-shield-check"></i>
+        <span>
+          Vos identifiants sont gérés par Keycloak. Les rôles <code>ROLE_CLIENT</code> et
+          <code>ROLE_CONSEILLER</code> contrôlent l'accès aux API Spring Boot.
+        </span>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      <span>Realm <code>ebank</code></span>
+      <span>·</span>
+      <span>localhost:8080</span>
+    </div>
+  </section>
+</div>

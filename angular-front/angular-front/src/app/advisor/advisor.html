@@ -1,0 +1,445 @@
+<div class="page-wrap advisor-page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Pilotage &amp; décisions</div>
+      <h2 class="page-heading">Tableau de bord des crédits</h2>
+      <p class="page-sub">
+        Pilotez toutes les demandes déposées depuis Angular et Telegram : indicateurs, période de dépôt
+        et décisions (accepter / refuser avec motif).
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      @if (loading()) {
+        <div class="spinner-border text-primary spinner-border-sm" role="status" aria-label="Chargement"></div>
+      }
+      <button type="button" class="btn btn-outline-primary" (click)="loadCredits()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+      <div>{{ errorMessage() }}</div>
+    </div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert-success d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-check-circle-fill mt-1"></i>
+      <div>{{ successMessage() }}</div>
+    </div>
+  }
+
+  <!-- Period filter (deposit date) -->
+  <div class="surface-card filter-bar mb-4">
+    <div class="filter-bar-title">
+      <span class="icon-tile info"><i class="bi bi-calendar-range"></i></span>
+      <div>
+        <strong>Période de dépôt</strong>
+        <span>Filtre les indicateurs et la liste sur la date de soumission.</span>
+      </div>
+    </div>
+    <div class="filter-fields">
+      <div class="filter-field">
+        <label for="fromDate" class="form-label">Du</label>
+        <input id="fromDate" type="date" class="form-control" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" />
+      </div>
+      <div class="filter-field">
+        <label for="toDate" class="form-label">Au</label>
+        <input id="toDate" type="date" class="form-control" [ngModel]="toDate()" (ngModelChange)="toDate.set($event)" />
+      </div>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn btn-outline-secondary reset-btn" (click)="resetFilters()">
+          <i class="bi bi-x-circle me-1"></i>Réinitialiser
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="metric-grid mb-4">
+    <div
+      class="metric-card summary-card clickable"
+      [class.active]="filter() === 'PENDING'"
+      (click)="setFilter('PENDING')"
+      role="button"
+      tabindex="0"
+      (keyup.enter)="setFilter('PENDING')"
+    >
+      <div>
+        <div class="metric-label">En attente</div>
+        <div class="metric-value">{{ counts().PENDING }}</div>
+        <div class="metric-sub">demande(s) à traiter</div>
+      </div>
+      <span class="icon-tile warning"><i class="bi bi-hourglass-split"></i></span>
+    </div>
+
+    <div
+      class="metric-card summary-card clickable"
+      [class.active]="filter() === 'APPROVED'"
+      (click)="setFilter('APPROVED')"
+      role="button"
+      tabindex="0"
+      (keyup.enter)="setFilter('APPROVED')"
+    >
+      <div>
+        <div class="metric-label">Acceptées</div>
+        <div class="metric-value text-success">{{ counts().APPROVED }}</div>
+        <div class="metric-sub">sur {{ counts().DECIDED }} traitée(s)</div>
+      </div>
+      <span class="icon-tile success"><i class="bi bi-check2-circle"></i></span>
+    </div>
+
+    <div
+      class="metric-card summary-card clickable"
+      [class.active]="filter() === 'REJECTED'"
+      (click)="setFilter('REJECTED')"
+      role="button"
+      tabindex="0"
+      (keyup.enter)="setFilter('REJECTED')"
+    >
+      <div>
+        <div class="metric-label">Refusées</div>
+        <div class="metric-value text-danger">{{ counts().REJECTED }}</div>
+        <div class="metric-sub">sur {{ counts().DECIDED }} traitée(s)</div>
+      </div>
+      <span class="icon-tile danger"><i class="bi bi-x-circle"></i></span>
+    </div>
+
+    <div class="metric-card summary-card kpi-average">
+      <div>
+        <div class="metric-label">Délai moyen de décision</div>
+        <div class="metric-value text-primary">{{ averageDecisionLabel() }}</div>
+        <div class="metric-sub">hors demandes en attente</div>
+      </div>
+      <span class="icon-tile"><i class="bi bi-stopwatch"></i></span>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="surface-card analytics-card h-100">
+        <div class="section-head">
+          <div>
+            <h5 class="section-title"><i class="bi bi-pie-chart"></i>Répartition des demandes</h5>
+            <p class="section-sub">Selon la période de dépôt sélectionnée</p>
+          </div>
+        </div>
+        <div class="analytics-body donut-body">
+          <div class="donut-wrap">
+            <div class="donut" [style]="donutStyle()">
+              <div class="donut-center">
+                <strong>{{ counts().ALL }}</strong>
+                <span>demande(s)</span>
+              </div>
+            </div>
+          </div>
+          <ul class="donut-legend">
+            <li>
+              <span class="legend-dot pending"></span>
+              <span class="legend-label">En attente</span>
+              <strong>{{ counts().PENDING }}</strong>
+              <span class="legend-pct">{{ pendingPct() }}%</span>
+            </li>
+            <li>
+              <span class="legend-dot approved"></span>
+              <span class="legend-label">Acceptées</span>
+              <strong>{{ counts().APPROVED }}</strong>
+              <span class="legend-pct">{{ approvedPct() }}%</span>
+            </li>
+            <li>
+              <span class="legend-dot rejected"></span>
+              <span class="legend-label">Refusées</span>
+              <strong>{{ counts().REJECTED }}</strong>
+              <span class="legend-pct">{{ rejectedPct() }}%</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="surface-card analytics-card h-100">
+        <div class="section-head">
+          <div>
+            <h5 class="section-title"><i class="bi bi-broadcast"></i>Canaux de dépôt</h5>
+            <p class="section-sub">Angular vs Telegram</p>
+          </div>
+        </div>
+        <div class="analytics-body channel-body">
+          <div class="channel-bars">
+            <div class="channel-row">
+              <div class="channel-row-head">
+                <span class="channel-badge channel-angular"><i class="bi bi-window"></i>Angular</span>
+                <strong>{{ channelCounts().angular }} <span class="muted">· {{ channelCounts().angularPct }}%</span></strong>
+              </div>
+              <div class="progress channel-progress">
+                <div class="progress-bar channel-angular-bar" [style.width.%]="channelCounts().angularPct"></div>
+              </div>
+            </div>
+            <div class="channel-row">
+              <div class="channel-row-head">
+                <span class="channel-badge channel-telegram"><i class="bi bi-telegram"></i>Telegram</span>
+                <strong>{{ channelCounts().telegram }} <span class="muted">· {{ channelCounts().telegramPct }}%</span></strong>
+              </div>
+              <div class="progress channel-progress">
+                <div class="progress-bar channel-telegram-bar" [style.width.%]="channelCounts().telegramPct"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rate-box">
+            <div>
+              <span class="metric-label mb-0">Taux d'acceptation</span>
+              <div class="metric-sub mb-0">parmi les demandes traitées</div>
+            </div>
+            <strong class="rate-value">
+              @if (acceptanceRate() !== null) {
+                {{ acceptanceRate() }}%
+              } @else {
+                —
+              }
+            </strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requests table -->
+  <div class="surface-card table-card">
+    <div class="section-head table-head">
+      <div>
+        <h5 class="section-title"><i class="bi bi-list-check"></i>Demandes de crédit</h5>
+        <p class="section-sub">{{ filteredRequests().length }} demande(s) affichée(s) sur {{ counts().ALL }} pour la période</p>
+      </div>
+      <div class="status-pills">
+        @for (option of filterOptions; track option.value) {
+          <button
+            type="button"
+            class="btn btn-sm filter-pill"
+            [class.btn-primary]="filter() === option.value"
+            [class.btn-outline-primary]="filter() !== option.value"
+            (click)="setFilter(option.value)"
+          >
+            {{ option.label }}
+            <span class="pill-count">{{ counts()[option.value] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 advisor-table">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Client</th>
+            <th>Type / objet</th>
+            <th class="text-end">Montant / durée</th>
+            <th>Canal</th>
+            <th>Statut</th>
+            <th>Date de dépôt</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (request of filteredRequests(); track request.id) {
+            <tr>
+              <td><span class="ref-chip">{{ request.reference || '#' + request.id }}</span></td>
+              <td>
+                <div class="client-cell">
+                  <span class="avatar-sm">{{ initials(request.customerName) }}</span>
+                  <div>
+                    <div class="fw-semibold">{{ request.customerName || 'Client' }}</div>
+                    <div class="muted small">#{{ request.customerId }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ typeLabels[request.creditType] }}</div>
+                <div class="muted small text-truncate" style="max-width: 165px" [title]="request.purpose">
+                  {{ request.purpose }}
+                </div>
+              </td>
+              <td class="text-end">
+                <div class="fw-semibold text-nowrap">{{ request.amount | number: '1.2-2' }} MAD</div>
+                <div class="muted small text-nowrap">{{ request.durationMonths }} mois</div>
+              </td>
+              <td>
+                <span class="channel-badge {{ channelClass(request) }}">
+                  <i class="bi {{ sourceIcon(request) }}"></i>{{ sourceLabels[request.source] }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge {{ statusClass(request.status) }}">
+                  <span class="status-dot"></span>{{ statusLabels[request.status] }}
+                </span>
+              </td>
+              <td class="small">
+                <div class="text-nowrap">{{ request.createdAt | date: 'dd MMM yyyy' }}</div>
+                <div class="muted">{{ request.createdAt | date: 'HH:mm' }}</div>
+              </td>
+              <td class="text-center">
+                @if (request.status === 'PENDING') {
+                  <div class="action-group">
+                    <button type="button" class="btn btn-success btn-sm action-btn" (click)="openDecision(request, 'approve')">
+                      <i class="bi bi-check-lg me-1"></i>Accepter
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm action-btn" (click)="openDecision(request, 'reject')">
+                      <i class="bi bi-x-lg me-1"></i>Refuser
+                    </button>
+                  </div>
+                } @else {
+                  <div class="decision-summary-cell">
+                    <span class="muted">
+                      Traitée
+                      @if (request.decidedAt) {
+                        le {{ request.decidedAt | date: 'dd MMM yyyy' }}
+                      }
+                    </span>
+                    @if (request.advisorName) {
+                      <div class="muted">par {{ request.advisorName }}</div>
+                    }
+                    @if (request.advisorComment) {
+                      <div class="decision-quote" [title]="request.advisorComment">« {{ request.advisorComment }} »</div>
+                    }
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <div class="empty-state">
+                  <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                  @if (loading()) {
+                    Chargement des demandes...
+                  } @else {
+                    Aucune demande de crédit à afficher pour ces filtres.
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Decision modal -->
+@if (decision(); as context) {
+  <div class="decision-backdrop" (click)="closeDecision()"></div>
+  <div class="decision-modal card" role="dialog" aria-modal="true" aria-labelledby="decisionModalTitle">
+    <div class="decision-head">
+      <div class="d-flex align-items-center gap-3">
+        <span class="decision-icon" [class.approve]="context.action === 'approve'" [class.reject]="context.action === 'reject'">
+          <i class="bi" [class.bi-check-lg]="context.action === 'approve'" [class.bi-x-lg]="context.action === 'reject'"></i>
+        </span>
+        <div>
+          <h5 id="decisionModalTitle" class="mb-1">
+            @if (context.action === 'approve') {
+              Accepter la demande {{ context.request.reference || '#' + context.request.id }}
+            } @else {
+              Refuser la demande {{ context.request.reference || '#' + context.request.id }}
+            }
+          </h5>
+          <div class="muted small">La décision est définitive et déclenche une notification Kafka pour le client.</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close" aria-label="Fermer" (click)="closeDecision()"></button>
+    </div>
+    <div class="decision-body">
+      <div class="decision-recap">
+        <div class="recap-item">
+          <span>Client</span>
+          <strong>{{ context.request.customerName || 'Client' }} (#{{ context.request.customerId }})</strong>
+        </div>
+        <div class="recap-item">
+          <span>Canal</span>
+          <strong><i class="bi {{ sourceIcon(context.request) }} me-1"></i>{{ sourceLabels[context.request.source] }}</strong>
+        </div>
+        <div class="recap-item">
+          <span>Type</span>
+          <strong>{{ typeLabels[context.request.creditType] }}</strong>
+        </div>
+        <div class="recap-item">
+          <span>Montant / durée</span>
+          <strong>{{ context.request.amount | number: '1.2-2' }} MAD · {{ context.request.durationMonths }} mois</strong>
+        </div>
+        <div class="recap-item recap-wide">
+          <span>Objet</span>
+          <strong>{{ context.request.purpose }}</strong>
+        </div>
+      </div>
+
+      @if (decisionError()) {
+        <div class="alert alert-danger py-2 small" role="alert">
+          <i class="bi bi-exclamation-triangle me-1"></i>{{ decisionError() }}
+        </div>
+      }
+
+      <div class="mb-3">
+        <label for="advisorName" class="form-label">Conseiller</label>
+        <input
+          id="advisorName"
+          type="text"
+          class="form-control"
+          [ngModel]="advisorName()"
+          (ngModelChange)="advisorName.set($event)"
+          maxlength="100"
+          placeholder="Nom du conseiller"
+        />
+      </div>
+      <div class="mb-4">
+        <label for="decisionComment" class="form-label">
+          Motif de décision
+          @if (context.action === 'reject') {
+            <span class="text-danger">*</span>
+          } @else {
+            <span class="muted fw-normal">(facultatif)</span>
+          }
+        </label>
+        <textarea
+          id="decisionComment"
+          class="form-control"
+          rows="3"
+          maxlength="500"
+          [ngModel]="decisionComment()"
+          (ngModelChange)="decisionComment.set($event)"
+          [placeholder]="
+            context.action === 'reject'
+              ? 'Expliquez pourquoi la demande est refusée...'
+              : 'Commentaire facultatif...'
+          "
+        ></textarea>
+      </div>
+
+      <div class="decision-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeDecision()" [disabled]="submitting()">
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-success]="context.action === 'approve'"
+          [class.btn-danger]="context.action === 'reject'"
+          (click)="confirmDecision()"
+          [disabled]="submitting()"
+        >
+          @if (submitting()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          @if (context.action === 'approve') {
+            Confirmer l'acceptation
+          } @else {
+            Confirmer le refus
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

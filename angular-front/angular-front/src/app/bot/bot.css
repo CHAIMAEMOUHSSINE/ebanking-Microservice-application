@@ -1,41 +1,64 @@
 .chat-card {
   overflow: hidden;
-  border: 1px solid #eadcf2 !important;
-  border-radius: 1rem;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.chat-card .card-header {
+  background: linear-gradient(120deg, #2d1450 0%, #7c3aed 100%) !important;
+  border-bottom: 0;
+  padding: 1rem 1.25rem;
 }
 
 .chat-body {
   height: 60vh;
   overflow-y: auto;
   padding: 1.25rem;
-  background: #fbf9fd;
+  background: #faf7fd;
 }
 
 .avatar {
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.avatar.bg-primary {
+  background: var(--brand-600) !important;
+}
+
 .bubble {
   max-width: 80%;
   padding: 0.65rem 1rem;
-  border-radius: 1rem;
+  border-radius: 14px;
   overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .bubble-user {
-  background: #6f3b91;
+  background: var(--brand-600);
   color: #fff;
-  border-bottom-right-radius: 0.25rem;
+  border-bottom-right-radius: 4px;
 }
 
 .bubble-bot {
   background: #fff;
-  border: 1px solid #eadcf2;
-  border-bottom-left-radius: 0.25rem;
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-card .card-footer {
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+.chat-card .card-footer .form-control,
+.chat-card .card-footer .btn {
+  border-radius: 999px !important;
 }

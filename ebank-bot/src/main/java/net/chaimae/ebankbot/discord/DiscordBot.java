@@ -10,15 +10,15 @@ import org.springframework.ai.chat.prompt.Prompt;
 public class DiscordBot {
     private EbankAIAgent ebankIAgent;
 
-    public DiscordBot(EbankAIAgent ebankAIAgent) {
-        this.ebankIAgent = ebankAIAgent;
+    public DiscordBot(EbankAIAgent ebankIAgent) {
+        this.ebankIAgent = ebankIAgent;
     }
 
     @DiscordMapping
     public void perform(MessageReceivedEvent event) {
         if (event.getAuthor().isBot()) return;            // éviter de traiter ses propres messages
         String query = event.getMessage().getContentRaw();
-        String response = ebankIAgent.chat(new Prompt(query));
+        String response = ebankIAgent.chat("discord-" + event.getAuthor().getId(), new Prompt(query));
         event.getChannel().sendMessage(response).queue();
     }
 

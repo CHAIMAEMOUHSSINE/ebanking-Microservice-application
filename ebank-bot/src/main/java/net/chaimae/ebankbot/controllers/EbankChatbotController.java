@@ -21,16 +21,17 @@ public class EbankChatbotController {
     @GetMapping("/chat")
     public String chat(
             @RequestParam(defaultValue = "bonjour") String query,
-            @RequestParam(defaultValue = "default-conversation")
-            String conversationId) {
+            @RequestParam(defaultValue = "default-conversation") String conversationId) {
 
-        return ebankAIAgent.chat(new Prompt(query));
+        return ebankAIAgent.chat(conversationId, new Prompt(query));
     }
 
 
     @GetMapping(value = "/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> chatStream(@RequestParam(defaultValue = "bonjour") String query) {
-        return ebankAIAgent.chatStream(new Prompt(query));
+    public Flux<String> chatStream(
+            @RequestParam(defaultValue = "bonjour") String query,
+            @RequestParam(defaultValue = "default-conversation") String conversationId) {
+        return ebankAIAgent.chatStream(conversationId, new Prompt(query));
     }
 
 }

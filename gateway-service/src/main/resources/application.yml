@@ -31,6 +31,35 @@ spring:
               predicates:
                 - Path=/accounts/**
 
+            - id: ebank-service
+              uri: http://localhost:8057
+              predicates:
+                - Path=/EBANK-SERVICE/**
+              filters:
+                - StripPrefix=1
+
+            - id: customer-service
+              uri: http://localhost:8056
+              predicates:
+                - Path=/CUSTOMER-SERVICE/**
+              filters:
+                - StripPrefix=1
+
+            - id: credit-service
+              uri: http://localhost:8059
+              predicates:
+                - Path=/api/credits/**,/api/credits,/credits/**,/credits
+
+            - id: telegram-association
+              uri: http://localhost:8059
+              predicates:
+                - Path=/api/telegram/**
+
+            - id: notification-service
+              uri: http://localhost:8060
+              predicates:
+                - Path=/api/notifications/**
+
             - id: ebank-bot
               uri: http://localhost:8058
               predicates:

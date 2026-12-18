@@ -38,4 +38,13 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
+    @McpTool(description = "Find a customer by email address")
+    public Customer findCustomerByEmail(@McpToolParam(description = "The customer email") String email) {
+        if (email == null || email.isBlank()) {
+            throw new RuntimeException("Customer not found");
+        }
+        return customerRepository.findByEmailIgnoreCase(email.trim())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+    }
+
 }

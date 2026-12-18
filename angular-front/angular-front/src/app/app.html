@@ -1,29 +1,94 @@
-<nav class="navbar navbar-expand-lg app-navbar sticky-top">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/accounts">
-      <span class="brand-mark"><i class="bi bi-bank2"></i></span>
-      <span>eBank</span>
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-label="Ouvrir le menu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/accounts" routerLinkActive="active"
-             [routerLinkActiveOptions]="{ exact: true }">
-            <i class="bi bi-wallet2 me-1"></i> Comptes
+@if (showShell()) {
+  <div class="app-shell" [class.sidebar-open]="sidebarOpen()">
+    <aside class="app-sidebar">
+      <a class="sidebar-brand" routerLink="/" (click)="closeSidebar()">
+        <span class="brand-logo"><i class="bi bi-bank2"></i></span>
+        <span class="brand-text">
+          <span class="brand-name">eBank</span>
+          <span class="brand-tag">Digital Banking</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav app-navbar">
+        @if (auth.isClient()) {
+          <div class="sidebar-label">Espace client</div>
+          <a class="sidebar-link" routerLink="/credits" routerLinkActive="active" (click)="closeSidebar()">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Vue d'ensemble</span>
           </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/bot" routerLinkActive="active">
-            <i class="bi bi-chat-dots me-1"></i> Assistant
+          <a class="sidebar-link" routerLink="/notifications" routerLinkActive="active" (click)="closeSidebar()">
+            <i class="bi bi-bell"></i>
+            <span>Notifications</span>
           </a>
-        </li>
-      </ul>
+          <a class="sidebar-link" routerLink="/accounts" routerLinkActive="active" (click)="closeSidebar()">
+            <i class="bi bi-wallet2"></i>
+            <span>Mes comptes</span>
+          </a>
+          <a class="sidebar-link" routerLink="/bot" routerLinkActive="active" (click)="closeSidebar()">
+            <i class="bi bi-chat-dots"></i>
+            <span>Assistant IA</span>
+          </a>
+        }
+        @if (auth.isAdvisor()) {
+          <div class="sidebar-label">Espace conseiller</div>
+          <a class="sidebar-link" routerLink="/advisor" routerLinkActive="active" (click)="closeSidebar()">
+            <i class="bi bi-speedometer2"></i>
+            <span>Tableau de bord</span>
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-security">
+          <span class="security-icon"><i class="bi bi-shield-lock"></i></span>
+          <div>
+            <strong>Connexion sécurisée</strong>
+            <span>Keycloak · OIDC / OAuth 2.0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+
+    <div class="app-body">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" class="topbar-burger" (click)="toggleSidebar()" aria-label="Ouvrir le menu">
+            <i class="bi bi-list"></i>
+          </button>
+          <div>
+            <div class="topbar-eyebrow">{{ auth.isAdvisor() ? 'Espace conseiller' : 'Espace client' }}</div>
+            <h1 class="topbar-title">{{ pageTitle() }}</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="topbar-date d-none d-md-inline-flex">
+            <i class="bi bi-calendar3"></i>
+            {{ today | date: 'EEEE d MMMM yyyy' }}
+          </span>
+
+          <div class="topbar-user">
+            <span class="avatar-circle">{{ initials() }}</span>
+            <div class="d-none d-sm-block">
+              <div class="topbar-user-name">{{ auth.fullName() || auth.username() }}</div>
+              <div class="topbar-user-role">{{ auth.isAdvisor() ? 'Conseiller' : 'Client' }}</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-logout" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-lg-inline">Déconnexion</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <router-outlet />
+      </main>
     </div>
   </div>
-</nav>
-
-<router-outlet></router-outlet>
+} @else {
+  <router-outlet />
+}

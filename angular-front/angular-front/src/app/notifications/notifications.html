@@ -1,0 +1,140 @@
+<div class="page-wrap notifications-page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Suivi des décisions</div>
+      <h2 class="page-heading">Mes notifications</h2>
+      <p class="page-sub">
+        Suivez les décisions de vos demandes de crédit en temps réel — chaque décision du conseiller
+        déclenche un événement Kafka <code>CreditRequestDecided</code>.
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      @if (loading()) {
+        <div class="spinner-border text-primary spinner-border-sm" role="status" aria-label="Chargement"></div>
+      }
+      <button type="button" class="btn btn-outline-primary" (click)="load()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+      <div>{{ errorMessage() }}</div>
+    </div>
+  }
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Total des notifications</div>
+          <div class="metric-value">{{ counts().total }}</div>
+          <div class="metric-sub">toutes décisions confondues</div>
+        </div>
+        <span class="icon-tile"><i class="bi bi-bell"></i></span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Demandes acceptées</div>
+          <div class="metric-value text-success">{{ counts().approved }}</div>
+          <div class="metric-sub">dossiers validés</div>
+        </div>
+        <span class="icon-tile success"><i class="bi bi-check2-circle"></i></span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Demandes refusées</div>
+          <div class="metric-value text-danger">{{ counts().rejected }}</div>
+          <div class="metric-sub">dossiers refusés</div>
+        </div>
+        <span class="icon-tile danger"><i class="bi bi-x-circle"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="surface-card notif-card">
+    <div class="section-head notif-head">
+      <div>
+        <h5 class="section-title"><i class="bi bi-clock-history"></i>Historique des décisions</h5>
+        <p class="section-sub">{{ filteredNotifications().length }} notification(s) affichée(s)</p>
+      </div>
+      <div class="notif-pills">
+        @for (option of filterOptions; track option.value) {
+          <button
+            type="button"
+            class="btn btn-sm notif-pill"
+            [class.btn-primary]="filter() === option.value"
+            [class.btn-outline-primary]="filter() !== option.value"
+            (click)="setFilter(option.value)"
+          >
+            {{ option.label }}
+            <span class="pill-count">{{ filterCount(option.value) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="notif-list">
+      @for (notification of filteredNotifications(); track notification.eventId) {
+        <div class="notif-item">
+          <span class="notif-item-icon" [class.approved]="isApproved(notification)" [class.rejected]="!isApproved(notification)">
+            <i class="bi" [class.bi-check-lg]="isApproved(notification)" [class.bi-x-lg]="!isApproved(notification)"></i>
+          </span>
+          <div class="notif-item-body">
+            <div class="notif-item-top">
+              <div class="notif-item-title">
+                <span class="fw-semibold">{{ notification.title }}</span>
+                <span class="status-badge" [class.status-approved]="isApproved(notification)" [class.status-rejected]="!isApproved(notification)">
+                  <span class="status-dot"></span>{{ isApproved(notification) ? 'Acceptée' : 'Refusée' }}
+                </span>
+              </div>
+              @if (notification.reference) {
+                <span class="ref-chip">{{ notification.reference }}</span>
+              }
+            </div>
+            <div class="notif-message">{{ notification.message }}</div>
+            @if (notification.advisorComment) {
+              <div class="notif-comment">
+                <i class="bi bi-chat-left-quote"></i>
+                <span>{{ notification.advisorComment }}</span>
+                @if (notification.advisorName) {
+                  <span class="muted">— {{ notification.advisorName }}</span>
+                }
+              </div>
+            }
+            <div class="notif-meta">
+              <span><i class="bi bi-clock"></i> Reçue le {{ notification.receivedAt | date: 'dd MMM yyyy, HH:mm' }}</span>
+              @if (notification.decidedAt) {
+                <span><i class="bi bi-check2-circle"></i> Décision le {{ notification.decidedAt | date: 'dd MMM yyyy, HH:mm' }}</span>
+              }
+              @if (notification.amount) {
+                <span><i class="bi bi-cash-coin"></i> {{ notification.amount | number: '1.2-2' }} MAD</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="notif-empty">
+          <i class="bi bi-bell-slash"></i>
+          <strong>Aucune notification</strong>
+          <p>
+            @if (loading()) {
+              Chargement de vos notifications...
+            } @else if (counts().total > 0) {
+              Aucune notification pour ce filtre.
+            } @else {
+              Vous serez averti ici dès qu'un conseiller aura traité une de vos demandes.
+            }
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>
