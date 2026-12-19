@@ -1,0 +1,153 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 36000,
+  "clients": [
+    {
+      "clientId": "ebank-frontend",
+      "name": "eBank Frontend",
+      "description": "Angular SPA (authorization code + PKCE public client)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "customer_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "customer_id",
+            "claim.name": "customer_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attributes": "false"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email",
+        "basic"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "ROLE_CLIENT",
+        "description": "Client E-Bank : déposer une demande, voir ses demandes, ses notifications et associer Telegram"
+      },
+      {
+        "name": "ROLE_CONSEILLER",
+        "description": "Conseiller E-Bank : voir toutes les demandes, accepter/refuser et consulter les statistiques"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Chaimae",
+      "lastName": "Client",
+      "email": "Chaimae@gmail.com",
+      "attributes": {
+        "customer_id": [
+          "1"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ROLE_CLIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Halima",
+      "lastName": "Client",
+      "email": "Halima@gmail.com",
+      "attributes": {
+        "customer_id": [
+          "2"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ROLE_CLIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "conseiller1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Conseiller",
+      "lastName": "Ebank",
+      "email": "conseiller@ebank.ma",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "conseiller123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ROLE_CONSEILLER"
+      ],
+      "requiredActions": []
+    }
+  ]
+}
